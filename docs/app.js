@@ -46,7 +46,7 @@
     'how-body': '<p>Cada k-mer de <code>G</code> vira uma cadeia de <code>k</code> vértices, um por base: é o <em>grafo de sequências</em>. O grafo de multicamadas empilha uma cópia dele para cada base de <code>s</code>, mais uma coluna auxiliar para pular bases. Toda aresta custa 0 ou 1:</p><ul><li><b class="t-sub">diagonal para baixo</b>, até um vizinho na camada seguinte: compara a próxima base de <code>s</code> com uma base do grafo (0 se iguais, 1 se diferentes);</li><li><b class="t-del">reta para baixo</b>: descarta uma base de <code>s</code> (custo 1);</li><li><b class="t-ins">para o lado</b>, dentro da camada: usa uma base do grafo sem ler <code>s</code> (custo 1).</li></ul><p>O caminho mais barato da origem ao destino, encontrado com Dijkstra, é um mapeamento ótimo. O método segue Rautiainen e Marschall, <i>Aligning sequences to general graphs in O(V + mE) time</i>.</p>',
     'h-res': 'Alinhamento',
     'cost': 'custo',
-    'foot': 'Da tese de doutorado <i>O Problema do Mapeamento de Sequências em Grafos de De Bruijn</i>, Lucas Barbosa Rocha, UFMS/FACOM, 2024, com orientação de Said Sadique Adi e Francisco Eloi Soares de Araujo. Esta página roda só no seu navegador; a implementação de referência é o código C++ do repositório.'
+    'foot': 'Da tese de doutorado <i>O Problema do Mapeamento de Sequências em Grafos de De Bruijn</i>, Lucas Barbosa Carinhanha Rocha, UFMS/FACOM, 2024, com orientação de Said Sadique Adi e Francisco Eloi Soares de Araujo. Esta página roda só no seu navegador; a implementação de referência é o código C++ do repositório.'
   };
 
   var TEXT = {
