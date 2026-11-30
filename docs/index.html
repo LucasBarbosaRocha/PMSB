@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PMSB · Mapping a sequence to a de Bruijn graph</title>
+  <meta name="description" content="Interactive walkthrough of the exact algorithm for the de Bruijn Graph Sequence Mapping Problem (PMSB), from the PhD thesis of Lucas B. C. Rocha.">
+  <meta property="og:title" content="PMSB · Mapping a sequence to a de Bruijn graph">
+  <meta property="og:description" content="Watch the exact algorithm build the de Bruijn graph, run Dijkstra on the multilayer graph and align the sequence.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='8' cy='16' r='5' fill='%232f5d46'/%3E%3Ccircle cx='24' cy='8' r='5' fill='%232f5d46'/%3E%3Ccircle cx='24' cy='24' r='5' fill='%232f5d46'/%3E%3Cpath d='M12 14 L20 9 M12 18 L20 23 M24 13 V19' stroke='%232f5d46' stroke-width='2.5'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="https://lucasbarbosarocha.github.io/" data-i18n="back">← Lucas B. C. Rocha</a>
+    <nav aria-label="Links">
+      <a href="https://github.com/LucasBarbosaRocha/PMSB" data-i18n="code">Source code</a>
+      <a href="https://link.springer.com/chapter/10.1007/978-3-031-36805-9_11" data-i18n="paper">Paper</a>
+      <button class="lang-toggle" type="button" id="lang-toggle" lang="pt-BR" aria-label="Ver em português">PT</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro">
+      <p class="eyebrow" data-i18n="eyebrow">PhD research · UFMS · interactive demo</p>
+      <h1 data-i18n="title">Mapping a DNA sequence onto a de Bruijn graph</h1>
+      <p class="lede" data-i18n="lede">Given a sequence <code>s</code> and a de Bruijn graph <code>G</code>, find the walk in <code>G</code> whose spelled sequence is as close as possible to <code>s</code>. This page runs the exact algorithm from the thesis, ported line by line from the C++ in <code>variante1/bmt</code>, on a small example, step by step.</p>
+    </section>
+
+    <section class="panel input" aria-labelledby="h-input">
+      <div class="panel-head">
+        <h2 id="h-input"><span class="num">1</span> <span data-i18n="h-input">Input</span></h2>
+        <label class="preset">
+          <span data-i18n="preset">Example</span>
+          <select id="preset"></select>
+        </label>
+      </div>
+      <div class="input-grid">
+        <label class="field reads">
+          <span data-i18n="f-reads">Reads that build the graph <small>(FASTA or one per line)</small></span>
+          <textarea id="reads" rows="4" spellcheck="false" autocomplete="off"></textarea>
+        </label>
+        <div class="field-col">
+          <label class="field">
+            <span data-i18n="f-seq">Sequence <code>s</code> to map</span>
+            <input id="seq" type="text" spellcheck="false" autocomplete="off">
+          </label>
+          <label class="field k">
+            <span data-i18n="f-k">k-mer size <code>k</code></span>
+            <input id="k" type="number" min="2" max="6" step="1">
+          </label>
+          <button id="run" class="button" type="button" data-i18n="run">Run ./bmt</button>
+        </div>
+      </div>
+      <p id="error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section class="player" aria-label="Playback">
+      <div class="controls">
+        <button id="play" class="button" type="button" data-i18n="play">Play</button>
+        <button id="step" class="button ghost" type="button" data-i18n="step">Step</button>
+        <button id="skip" class="button ghost" type="button" data-i18n="skip">Skip stage</button>
+        <button id="restart" class="button ghost" type="button" data-i18n="restart">Restart</button>
+        <label class="speed">
+          <span data-i18n="speed">Speed</span>
+          <input id="speed" type="range" min="0" max="6" step="1" value="3">
+          <output id="speed-out">1×</output>
+        </label>
+      </div>
+      <ol class="stages" id="stages">
+        <li data-stage="dbg"><span data-i18n="st-dbg">de Bruijn graph</span></li>
+        <li data-stage="layers"><span data-i18n="st-layers">Multilayer graph</span></li>
+        <li data-stage="dijkstra"><span data-i18n="st-dijkstra">Dijkstra</span></li>
+        <li data-stage="trace"><span data-i18n="st-trace">Traceback</span></li>
+        <li data-stage="done"><span data-i18n="st-done">Result</span></li>
+      </ol>
+      <p class="caption" id="caption" aria-live="polite"></p>
+    </section>
+
+    <div class="stage-grid">
+      <section class="panel" aria-labelledby="h-dbg">
+        <div class="panel-head">
+          <h2 id="h-dbg"><span class="num">2</span> <span data-i18n="h-dbg">de Bruijn graph <code>G</code></span></h2>
+          <p class="meta" id="dbg-meta"></p>
+        </div>
+        <div class="reads-view" id="reads-view" aria-hidden="true"></div>
+        <svg id="dbg" class="dbg" role="img" aria-labelledby="h-dbg"></svg>
+      </section>
+
+      <section class="panel terminal-panel" aria-labelledby="h-term">
+        <div class="panel-head">
+          <h2 id="h-term"><span class="num">3</span> <span data-i18n="h-term">Terminal</span></h2>
+        </div>
+        <pre class="terminal" id="terminal" aria-live="off"></pre>
+        <dl class="stats" id="stats"></dl>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="h-ml">
+      <div class="panel-head">
+        <h2 id="h-ml"><span class="num">4</span> <span data-i18n="h-ml">Multilayer graph and Dijkstra</span></h2>
+        <p class="meta" data-i18n="ml-meta">one row per base of <code>s</code>, one column per node of the sequence graph</p>
+      </div>
+      <div class="ml-legend" aria-hidden="true">
+        <span class="lg-scale"><span data-i18n="lg-dist">distance from source</span> <i class="ramp"></i></span>
+        <span><i class="sw sw-match"></i><span data-i18n="op-match">match</span></span>
+        <span><i class="sw sw-sub"></i><span data-i18n="op-sub">substitution</span></span>
+        <span><i class="sw sw-ins"></i><span data-i18n="op-ins">insertion</span></span>
+        <span><i class="sw sw-del"></i><span data-i18n="op-del">deletion</span></span>
+      </div>
+      <div class="ml-wrap" id="ml-wrap">
+        <svg id="ml" class="ml" role="img" aria-labelledby="h-ml"></svg>
+      </div>
+      <details class="explain">
+        <summary data-i18n="how-sum">How the multilayer graph works</summary>
+        <div data-i18n="how-body">
+          <p>Each k-mer of <code>G</code> becomes a chain of <code>k</code> nodes, one per base: this is the <em>sequence graph</em>. The multilayer graph stacks one copy of it per base of <code>s</code>, plus a dummy column for skipping bases. Every edge has cost 0 or 1:</p>
+          <ul>
+            <li><b class="t-sub">down-diagonal</b> to a neighbour in the next layer: read the next base of <code>s</code> against a base of the graph (0 if equal, 1 otherwise);</li>
+            <li><b class="t-del">straight down</b>: drop a base of <code>s</code> (cost 1);</li>
+            <li><b class="t-ins">sideways</b> inside a layer: spend a base of the graph without reading <code>s</code> (cost 1).</li>
+          </ul>
+          <p>The cheapest source-to-sink path, found with Dijkstra, is an optimal mapping. The method follows Rautiainen and Marschall, <i>Aligning sequences to general graphs in O(V + mE) time</i>.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="panel result" aria-labelledby="h-res">
+      <div class="panel-head">
+        <h2 id="h-res"><span class="num">5</span> <span data-i18n="h-res">Alignment</span></h2>
+        <p class="cost" id="cost" hidden><span data-i18n="cost">cost</span> <strong id="cost-val"></strong></p>
+      </div>
+      <div class="align-wrap">
+        <div class="align" id="align" aria-live="off"></div>
+      </div>
+      <p class="walk" id="walk"></p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p data-i18n="foot">From the PhD thesis <i>O Problema do Mapeamento de Sequências em Grafos de De Bruijn</i>, Lucas Barbosa Rocha, UFMS/FACOM, 2024, advised by Said Sadique Adi and Francisco Eloi Soares de Araujo. This page only runs in your browser; the reference implementation is the C++ code in the repository.</p>
+  </footer>
+
+  <script src="pmsb.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
