@@ -36,7 +36,7 @@ em `<pasta-da-ferramenta>/results/`. Detalhes e limitações em
 
 ## Autores/Colaboradores
 
-* Lucas Barbosa Rocha
+* Lucas Barbosa Carinhanha Rocha
 * Francisco Eloi Soares de Araujo
 * Said Sadique Adi
 
