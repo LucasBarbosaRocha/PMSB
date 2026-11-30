@@ -2,6 +2,15 @@
 
 # PMSB — o Problema do Mapeamento de Sequências em Grafo de De Bruijn.
 
+## Simulador interativo
+
+Uma página que executa o algoritmo exato da variante 1 passo a passo no navegador: monta o grafo de De Bruijn, roda o Dijkstra no grafo de multicamadas e mostra o alinhamento ótimo.
+
+* English: https://lucasbarbosarocha.github.io/PMSB/?lang=en
+* Português: https://lucasbarbosarocha.github.io/PMSB/?lang=pt
+
+O código da página está em `docs/` e é publicado pelo GitHub Pages. Não é o programa original rodando: é uma versão em JavaScript do mesmo algoritmo, conferida contra a implementação deste repositório.
+
 ## PMSB
 
 Dadas uma sequência `s` e um grafo de De Bruijn `G`, encontrar o menor percurso `p`
