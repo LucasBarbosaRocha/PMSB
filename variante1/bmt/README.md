@@ -2,7 +2,7 @@
 
 Esta pasta contém as implementações do PMSB (Problema do Mapeamento de
 Sequências em grafo de De Bruijn) da variante 1 da tese ("O Problema do
-Mapeamento de Sequências em Grafos de De Bruijn", Lucas Barbosa Rocha,
+Mapeamento de Sequências em Grafos de De Bruijn", Lucas Barbosa Carinhanha Rocha,
 UFMS/FACOM, 2024 — `../../Tese_doutorado.pdf`). Dados uma sequência `s` e um
 grafo de De Bruijn `G`, o objetivo é encontrar o percurso em `G` cuja
 sequência induzida seja a mais parecida possível com `s`. Se você só precisa

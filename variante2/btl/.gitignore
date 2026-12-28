@@ -1,0 +1,4 @@
+btl
+*.o
+uploads/
+results/
